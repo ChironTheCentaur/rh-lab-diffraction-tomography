@@ -1,14 +1,16 @@
 DiffractionTomography (standalone package)
 Copyright 2026 Skyler Niedzielski (GitHub: ChironTheCentaur)
 
-All original work in this package (331 Lean 4 modules under MathlibExt/, DiffractionTomography.lean,
-Palomar/, AxiomAudit.lean, AUDIT.txt, check.py, MANIFEST.sha256, papers/) is licensed under the
-Apache License, Version 2.0 (see LICENSE).
+All 335 original Lean 4 files in this package (331 original modules under MathlibExt/,
+DiffractionTomography.lean, AxiomAudit.lean, Palomar/Challenge.lean, Palomar/Solution.lean)
+together with AUDIT.txt, check.py, MANIFEST.sha256, and papers/ are original work by
+Skyler Niedzielski, licensed under the Apache License, Version 2.0 (see LICENSE), and
+carry Skyler Niedzielski's copyright notice in their file headers.
 
-Thirteen upstream helper modules in MathlibExt/ are included verbatim from
-facebookresearch/atlas-lean, Copyright (c) Meta Platforms, Inc. and affiliates., under the
-license in LICENSE.atlas (Apache License, Version 2.0, with upstream notice preserved intact;
-not relicensed):
+Thirteen upstream helper modules under MathlibExt/ are included byte-for-byte verbatim from
+facebookresearch/atlas-lean (commit 6176a122d4), Copyright (c) Meta Platforms, Inc. and
+affiliates., with their original Meta copyright headers and license (LICENSE.atlas, Apache
+License, Version 2.0 with upstream notice preserved intact; not relicensed):
   - MathlibExt/Analysis/BeurlingAhlfors.lean
   - MathlibExt/Analysis/Complex/ComplexHessian.lean
   - MathlibExt/Analysis/Fourier/DFTMatrix.lean

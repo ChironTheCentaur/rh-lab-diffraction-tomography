@@ -51,4 +51,4 @@ This repository includes a complete [Palomar Registry](https://github.com/Paloma
 
 ## Licensing & Provenance
 
-See `LICENSE`, `LICENSE.atlas`, and `NOTICE`. All 331 original modules are licensed under Apache 2.0; 13 upstream helper modules from `facebookresearch/atlas-lean` are included verbatim with their original copyright and license preserved under `LICENSE.atlas`.
+See `LICENSE`, `LICENSE.atlas`, and `NOTICE`. All 335 original Lean 4 files (331 original modules under `MathlibExt/`, plus `DiffractionTomography.lean`, `AxiomAudit.lean`, `Palomar/Challenge.lean`, and `Palomar/Solution.lean`) as well as the manuscripts, verification scripts, and manifest are Copyright (c) 2026 Skyler Niedzielski (`@ChironTheCentaur`) under the Apache License, Version 2.0 (`LICENSE`). Exactly 13 upstream helper modules under `MathlibExt/` are included byte-for-byte verbatim from `facebookresearch/atlas-lean` (commit `6176a122d4`), Copyright (c) Meta Platforms, Inc. and affiliates., with their original Meta headers and `LICENSE.atlas` preserved intact (see `NOTICE` for the complete list).
