@@ -53,7 +53,7 @@ sources:
   - Hongyu Liu
   type: paper
   location: Indiana Univ. Math. J. 70 (2021), 907-947
-  relationship: extends
+  relationship: background
   author_endorsement: n/a
   note: Establishes double-logarithmic single-far-field polyhedral stability; our axis-aligned cuboid
     theorem upgrades the rate to an explicit closed-form single-logarithmic bound (exponent 1/8).
@@ -62,7 +62,7 @@ sources:
   - Roman G. Novikov
   type: paper
   location: Inverse Problems 27 (2011), 015001
-  relationship: complements
+  relationship: background
   author_endorsement: n/a
   note: First overcame the <1 logarithmic stability exponent barrier via higher-order CGO/scattering
     asymptotics; our dyadic Richardson extrapolation provides an elementary algebraic realization
