@@ -1,0 +1,26 @@
+DiffractionTomography (standalone package)
+Copyright 2026 Skyler Niedzielski (GitHub: ChironTheCentaur)
+
+All original work in this package (331 Lean 4 modules under MathlibExt/, DiffractionTomography.lean,
+Palomar/, AxiomAudit.lean, AUDIT.txt, check.py, MANIFEST.sha256, papers/) is licensed under the
+Apache License, Version 2.0 (see LICENSE).
+
+Thirteen upstream helper modules in MathlibExt/ are included verbatim from
+facebookresearch/atlas-lean, Copyright (c) Meta Platforms, Inc. and affiliates., under the
+license in LICENSE.atlas (Apache License, Version 2.0, with upstream notice preserved intact;
+not relicensed):
+  - MathlibExt/Analysis/BeurlingAhlfors.lean
+  - MathlibExt/Analysis/Complex/ComplexHessian.lean
+  - MathlibExt/Analysis/Fourier/DFTMatrix.lean
+  - MathlibExt/Analysis/Fourier/PoissonSummation.lean
+  - MathlibExt/Analysis/InnerProductSpace/BilateralShiftOperator.lean
+  - MathlibExt/Analysis/InnerProductSpace/CompactFiniteRankApprox.lean
+  - MathlibExt/Analysis/InnerProductSpace/CourantFischer.lean
+  - MathlibExt/Analysis/InnerProductSpace/PeierlsKlein.lean
+  - MathlibExt/Analysis/InnerProductSpace/SchurHorn.lean
+  - MathlibExt/Analysis/Normed/Operator/Compact/RieszSchauder.lean
+  - MathlibExt/Geometry/SpherePackingDensityFour.lean
+  - MathlibExt/LinearAlgebra/LidskiiInequality.lean
+  - MathlibExt/QuantumInformation/Finite/QuantumFourierTransform.lean
+
+Mathlib and the Lean toolchain packages are fetched at build time and are not included.

@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Palomar.Challenge",
+  "solution_module": "Palomar.Solution",
+  "theorem_names": [
+    "DiffractionTomographyChallenge.linearized_calderon_3d_opt_log_stability",
+    "DiffractionTomographyChallenge.radial_calderon_3d_vs_2d_sharp_separation",
+    "DiffractionTomographyChallenge.multiscale_richardson_cgo_beats_single_scale",
+    "DiffractionTomographyChallenge.single_farField_cuboid_uniqueness_3D"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

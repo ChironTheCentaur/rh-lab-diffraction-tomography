@@ -1,0 +1,218 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{xcolor}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Sp}{\mathbb{S}}
+\newcommand{\F}{\mathcal{F}}
+
+\title{\textbf{Certified Closed-Form Global Nonlinear Diffraction Tomography\\in Lean~4}}
+
+\author{Skyler Niedzielski}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present the first machine-checked formalization of global nonlinear acoustic and electromagnetic diffraction tomography in Lean~4, spanning $258$ modules ($225{,}918$ lines of Lean~4 code) under \texttt{MathlibExt/Analysis/Scattering/}. Every module compiles with zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms, and depends strictly on Lean's three standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+
+The formalization develops the complete forward-to-inverse pipeline from scratch on top of Mathlib: 2D and 3D Lippmann--Schwinger volume scattering, limiting absorption, optical theorem and $S$-matrix unitarity, Rellich exterior uniqueness, Sylvester--Uhlmann (3D and $d \ge 3$) and Bukhgeim (2D) complex geometrical optics (CGO) inversion, dual-Runge far-field-to-CGO continuation, limited-aperture cap/arc continuation, choice-free spatial $L^2$ reconstruction, and nonlinear Mandache metric-entropy optimality. A central engineering milestone is the systematic elimination of non-elementary existential constants (\texttt{sSup}, \texttt{Nat.ceil}, un-evaluated integrals, choice-selected frames, and qualitative small-noise thresholds) across both 2D and 3D, yielding elementary closed-form stability rates, sample-complexity budgets, and practical laboratory-regime bounds (tightened by $81\times$--$2{,}366\times$ via exact sum-of-squares transition bounds, Schur-Born bounds, and quadratic damped coercivity). Beyond scalar acoustic media, the library covers the Calder\'on--Liouville electrical impedance tomography transform, meromorphic Fredholm--Laurent resolvents and Cauchy-regularized real-resonance recovery, inhomogeneous 3D vector Maxwell scattering with Stratton--Chu/Alessandrini identities and bistatic TE/TM $(\varepsilon,\mu)$ separation, and Isakov flat-face reflection. We document exact module interfaces alongside a transparent audit of all formalization scope boundaries that remain open.
+\end{abstract}
+
+\section{Introduction}
+
+Inverse wave scattering---reconstructing a spatially varying refractive index or medium contrast $\eta$ from far-field scattering measurements $A_\infty(\eta; \theta, \omega)$---sits at the intersection of partial differential equations, harmonic analysis, operator theory, and complex analysis \cite{ColtonKress2019}. While the foundational uniqueness and logarithmic stability theorems of Sylvester--Uhlmann \cite{SU1987}, Nachman \cite{Nachman1988}, Novikov \cite{Novikov1988}, H\"ahner \cite{Hahner1996}, Mandache \cite{Mandache2001}, and Bukhgeim \cite{Bukhgeim2008} are classical, pen-and-paper treatments routinely suppress explicit tracking of resolvent norms, smooth-cutoff derivative bounds, dual-Runge shell constants, and noise thresholds inside generic constants ``$C > 0$'' and ``for sufficiently small $\delta > 0$.''
+
+This paper describes an end-to-end formalization in Lean~4 \cite{deMouraUllrich2021} and Mathlib that makes the entire global nonlinear diffraction tomography stack completely explicit and machine-checked. Rather than proving isolated textbook lemmas, our library is organized into composable \emph{closure capstones} assembled via Lean's \texttt{type\_of\%} mechanism so that top-level summaries cannot drift from their underlying proved theorems:
+\begin{itemize}
+  \item \textbf{True Closure (\texttt{AG7}, $83$ clauses):} \texttt{PhysicalDiffractionTomographyTrueClosure.lean} unifies the full 3D and 2D physical Lippmann--Schwinger, Sylvester--Uhlmann/Bukhgeim CGO, limited-aperture cap/arc continuation, choice-free $L^2$ reconstruction, elementary closed-form constants, and nonlinear Mandache optimality stack.
+  \item \textbf{Extended Closed-Form Capstone (\texttt{AH7}, $7$ composite clauses):} \texttt{ExtendedClosedFormTomographyCapstone.lean} adds the Calder\'on--Liouville EIT bridge (\texttt{AH1}), wavelength-parameterized refractive-index tomography (\texttt{AH2}), explicit sample-complexity budgets (\texttt{AH3}), explicit active/near-passive resolvent bounds (\texttt{AH4}), matched-space $H^\alpha$ Mandache brackets (\texttt{AH5}), and high-frequency increasing stability with Schr\"odinger H\"older collapse (\texttt{AH6}).
+  \item \textbf{Physical \& Laboratory Extensions (\texttt{AH8}--\texttt{AH17}):} explicit elementary $L^2$ CGO inversion (\texttt{AH8}), three waves of practical lab-noise tightening (\texttt{AH9}, \texttt{AH10}, \texttt{AH16}), partial-direction Ewald visible-wedge stability (\texttt{AH11}), real-resonance ITE separation and meromorphic Fredholm--Laurent contour recovery (\texttt{AH12}--\texttt{AH13}), full 3D homogeneous and inhomogeneous vector Maxwell scattering with bistatic TE/TM $(\varepsilon,\mu)$ inversion and Kerker conditions (\texttt{AH14}, \texttt{AH17}), and Isakov flat-face reflection \cite{Isakov1990} (\texttt{AH15}).
+\end{itemize}
+
+\begin{remark}[Scope of claims and companion manuscripts]
+This paper is a \emph{formalization and verified-artifact monograph}: the underlying mathematical methods of Tracks~AG and~AH1--AH17 (Sylvester--Uhlmann CGO, Bukhgeim 2D inversion, Mandache metric entropy, analytic Fredholm theory, Stratton--Chu Maxwell identities, Isakov reflection) are classical, with the principal contributions being complete machine-checked end-to-end formalization, systematic elimination of non-elementary/existential constants, and tight verified laboratory-regime certificates. Our genuinely novel mathematical advances built atop this infrastructure---explicit single-logarithmic ($1/8$ exponent) single-far-field cuboid shape stability bypassing exterior unique continuation, dyadic Richardson multi-scale CGO extrapolation, and sharp 3D linearized Calder\'on constants (\texttt{AH18}--\texttt{AH22b})---are presented separately in a companion mathematical manuscript.
+\end{remark}
+
+\section{Architecture of the Lean~4 Scattering Library}
+
+The library resides under \texttt{MathlibExt/Analysis/Scattering/} ($258$ Lean~4 files, $225{,}918$ lines) with matching smoke-test files under \texttt{MathlibExtTest/Analysis/Scattering/}. Every new layer is strictly additive, preserving backward compatibility with all earlier capstones.
+
+\subsection{Core Forward Scattering and Spectral Infrastructure}
+
+For $k > 0$ and measurable contrast support $X \subseteq \overline{B_R(0)} \subset \R^d$ ($d \in \{2,3\}$), the volume Lippmann--Schwinger integral operator is
+\[
+  (V_k \eta u)(x) := k^2 \int_X G_k(x - y)\,\eta(y) u(y)\,dy,
+\]
+with outgoing fundamental solution $G_k(z) = \frac{e^{i k \|z\|}}{4\pi \|z\|}$ in 3D (and the Hankel kernel in 2D). The forward layer establishes:
+\begin{itemize}
+  \item $L^\infty(X)$ and $L^2(X)$ compactness (Hilbert--Schmidt), limiting absorption from $\operatorname{Im} k > 0$, Sommerfeld radiation asymptotics, optical theorem, reciprocity, and $S$-matrix unitarity for real contrasts.
+  \item Exact Banach push-through factorization $(1 - V_z \eta)^{-1}_{L^\infty} = 1 + V_z \eta (1 - V_z \eta)^{-1}_{L^2}$ (\texttt{AH12}), transferring analytic Fredholm discreteness of real resonances and passive non-resonance ($\operatorname{Im} \eta \ge 0$ a.e.\ $\implies$ zero positive real resonances) directly to $L^\infty(X)$.
+  \item Separation of interior transmission eigenvalues (Herglotz far-field kernel elements) from Lippmann--Schwinger resonances: for passive media, ITEs do not obstruct resolvent invertibility or noisy reconstruction (\texttt{AH12}).
+  \item Meromorphic operator-norm analytic Fredholm theorem via finite-rank splitting and adjugate CLM matrices (\texttt{AH13}), yielding explicit local Laurent pole bounds $\|(1 - V_z \eta)^{-1}\| \le C/|z - z_0|^m$ and Cauchy-regularized contour recovery with noise amplification $\le \rho^m \delta$.
+\end{itemize}
+
+\subsection{Closed-Form Elementary Constants and True Closure (\texttt{AG7})}
+
+A key design discipline in Track~AG was replacing every non-elementary constant (\texttt{sSup} over smooth cutoffs, \texttt{Nat.ceil}, \texttt{Nat.factorial}, un-evaluated integrals, choice-selected orthonormal frames, and existential bump constants) by an elementary closed-form expression built strictly from rational arithmetic, $\pi$, $\sqrt{\cdot}$, $\exp$, $\log$, real powers, $\max$, $\min$, and $|\cdot|$:
+\begin{enumerate}
+  \item \textbf{Choice-free CGO frame (\texttt{AG3}):} \texttt{cgoFrame} constructs an explicit algebraic orthonormal frame $(u_0, u_1, u_0 \times u_1)$ aligned with $\xi \in \R^3$, eliminating \texttt{Classical.choice} from the CGO frame selection.
+  \item \textbf{Elementary 2D \& 3D shell and resolvent constants (\texttt{AG1}, \texttt{AG2}, \texttt{AG5}):} explicit $C^\infty$ radial cutoffs yield closed-form gradient/Laplacian bounds \texttt{elemShellM1}, \texttt{elemShellM2} and passive resolvent bounds \texttt{elemResolventBound2D}, \texttt{elemResolventBound3D}, wired through full-aperture and limited-aperture cap/arc stability thresholds.
+  \item \textbf{Zero-existential nonlinear Mandache optimality (\texttt{AG6}):} an explicit radial polynomial $C^m$ bump in 3D with uniform derivative bound $(18 \cdot 2^m)^{m+1}$ eliminates the existential \texttt{bumpConst} from the nonlinear 3D Mandache lower bound (ruling out any H\"older rate from full-aperture or limited-aperture data), paired with elementary 2D two-sided logarithmic type sharpness ($(\log(1/\delta))^{-1/22}$ upper vs.\ $(\log(C_4/\delta))^{-5}$ lower on $\int |\eta_1 - \eta_2|^2$).
+\end{enumerate}
+
+\section{Extended Physical Theories and Laboratory Tightening (\texttt{AH1}--\texttt{AH17})}
+
+Table~\ref{tab:ah-modules} summarizes the $23$ flagship files across Tracks~AG and~AH1--AH17 ($24{,}289$ lines total across these headline modules alone).
+
+\begin{table}[ht]
+\centering
+\caption{Headline closure and extension modules in \texttt{MathlibExt/Analysis/Scattering/}.}
+\label{tab:ah-modules}
+\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Track & Module & Lines \\
+\midrule
+AG1--AG6 & \texttt{ElementaryConstants2D/3D}, \texttt{ElementaryWiring2D/3D}, \texttt{ElementaryMandacheAndRecon} & $5{,}752$ \\
+AG7 & \texttt{PhysicalDiffractionTomographyTrueClosure.lean} (83-clause capstone) & $778$ \\
+AH1 & \texttt{CalderonLiouvilleEIT.lean} (DC $d\ge 3$ + 2D Bukhgeim + AC 2D Liouville) & $2{,}726$ \\
+AH2 & \texttt{RefractiveIndexTomography.lean} ($\Delta u + k^2 n u = 0$, optical/acoustic) & $1{,}036$ \\
+AH3 & \texttt{ExplicitSampleComplexity.lean} (zero-\texttt{Nat.find} 2D + 3D cap/grid budgets) & $1{,}161$ \\
+AH4 & \texttt{ActiveResolventBounds3D.lean} (Neumann balls, joint $(k',\eta)$ box, zero-$\exists\delta_0$) & $706$ \\
+AH5 & \texttt{MatchedSpaceMandache3D.lean} ($C^m_c \hookrightarrow H^\alpha$, matched two-sided brackets) & $920$ \\
+AH6 & \texttt{HighFrequencyIncreasingStability3D.lean} (Ewald visibility + Schr\"odinger H\"older) & $593$ \\
+AH7 & \texttt{ExtendedClosedFormTomographyCapstone.lean} (AG7 + AH1--AH6 assembly) & $111$ \\
+AH8 & \texttt{ExplicitL2CGOInversion3D.lean} (tail-free $L^2$/$L^p$ CGO, zero $\exists$ / zero frame dep.) & $901$ \\
+AH9 & \texttt{TightLabScatteringBounds3D.lean} (Wave 1: SOS cutoff, $R^2/2$ Green, Pythagorean) & $1{,}757$ \\
+AH10 & \texttt{TightLabScatteringBoundsWave2\_3D.lean} (Wave 2: Schur-Born, $O(k^2 R^2 M^2/\gamma)$) & $1{,}192$ \\
+AH11 & \texttt{PartialDirectionBornWedge3D.lean} (Ewald wedge, $\sqrt{\varepsilon^3/(24k)}$ cap ball) & $754$ \\
+AH12 & \texttt{RealResonanceITEBridge3D.lean} ($L^\infty$--$L^2$ push-through, ITE separation) & $587$ \\
+AH13 & \texttt{FredholmLaurentResonanceRecovery3D.lean} (meromorphic Fredholm, Cauchy contour) & $785$ \\
+AH14 & \texttt{VectorMaxwellScattering3D.lean} (homogeneous 3D Maxwell, H/V combiner, reciprocity) & $1{,}091$ \\
+AH15 & \texttt{IsakovFlatFaceReflection3D.lean} (Schwarz reflection + octant CGO non-scattering) & $1{,}237$ \\
+AH16 & \texttt{TightLabScatteringBoundsWave3\_3D.lean} (Wave 3: dual-shell, 2D, multi-trial $\delta/\sqrt{m}$) & $1{,}193$ \\
+AH17 & \texttt{VectorMaxwellInhomogeneous3D.lean} (Stratton--Chu box, Kerker, TE/TM $(\varepsilon,\mu)$) & $1{,}009$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Practical Laboratory-Regime Tightening (Waves 1--3: \texttt{AH9}, \texttt{AH10}, \texttt{AH16})}
+
+Initial elementary bounds inherited crude worst-case factors from generic $C^\infty$ bump estimates ($|\psi'(t)| \le 8 e^4 \approx 436.8$, $|\psi''(t)| \le 352 e^6 \approx 142{,}007$) and $O(k^4 R^4 M^3 / \gamma)$ damped resolvent bounds. Across Waves~1--3 we proved strictly tighter elementary closed forms:
+\begin{itemize}
+  \item \textbf{Exact SOS transition bounds (\texttt{AH9}):} $|\psi'(t)| \le 3$ ($145.6\times$ tighter) and $|\psi''(t)| \le 60$ ($2{,}366.8\times$ tighter), proved directly via polynomial sum-of-squares certificates against \texttt{Real.sum\_le\_exp\_of\_nonneg}, propagating a $> 145\times$ reduction into the 3D dual-shell and 2D main stability coefficients (\texttt{AH16}).
+  \item \textbf{Spherical rearrangement Green bound (\texttt{AH9}):} $\sup_{x \in \R^3} \int_{B_R(0)} |G_k(x-y)|\,dy \le R^2/2$ (exact ball integral $\int_{B_R} \|z\|^{-1}\,dz = 2\pi R^2$), giving contrast-Lipschitz constant $k^2 R^2 / 2$.
+  \item \textbf{Quadratic damped coercivity (\texttt{AH10}):} via the optical theorem and $L^2$ Cauchy--Schwarz, $\|(1 - V_k \eta)^{-1}\| \le 1 + \sqrt{2/3}\,k^2 R^2 M^2 / \gamma$ for $\operatorname{Im}\eta \ge \gamma > 0$, improving $O(k^4 R^4 M^3/\gamma)$ to quadratic in $k R$ ($81.6\times$ tighter at $k=10$, $326.5\times$ tighter at $k=20$).
+  \item \textbf{Verified laboratory certificates:} at noise level $\delta = 10^{-3}$, the machine-checked high-frequency Pythagorean Born--Sobolev error is $< 0.11$ at $k=10$ and $< 0.03$ at $k=20$ (\texttt{AH9}); for orthogonal partial-direction caps ($\varepsilon = 1/2$, $k=10$, $\delta = 10^{-3}$), the direct visible-wedge stability error without analytic continuation is $< 3 \times 10^{-5}$ (\texttt{AH11}); and pairwise orthogonal $m$-trial averaging achieves exact $\delta / \sqrt{m}$ variance reduction ($10\times$ at $m=100$, \texttt{AH16}).
+\end{itemize}
+
+\subsection{Electromagnetic Vector Maxwell Scattering (\texttt{AH14}, \texttt{AH17})}
+
+For the time-harmonic inhomogeneous 3D Maxwell system $\nabla \times E = i k \mu H$, $\nabla \times H = -i k \varepsilon E$, we formalize Clairaut symmetry, $\nabla \cdot (\nabla \times \cdot) = 0$, $\nabla \times (\nabla \times \cdot) = \nabla(\nabla \cdot) - \Delta$, the exact inhomogeneous vector Helmholtz PDE, the 3D box divergence theorem, and the exact box Maxwell--Alessandrini / Stratton--Chu identity and Lorentz reciprocity. In the Born regime with joint electric and magnetic contrasts $(f_\varepsilon, f_\mu)$, we prove both the first Kerker zero-backscattering and second Kerker zero-forward-scattering conditions \cite{Kerker1983}, and construct exact bistatic TE/TM projections recovering $\widehat{f_\varepsilon}$ and $\widehat{f_\mu}$ separately for all non-collinear directions $|\langle \omega, \theta\rangle| < 1$ with explicit noise transfer $\frac{4\pi}{k^2(1 - |\langle \omega,\theta\rangle|)}\delta$.
+
+\subsection{Additional Calder\'on and Geometric Extensions (\texttt{AH25}--\texttt{AH27})}
+
+Three further modules extend the Calder\'on and geometric inverse-problem branches: \texttt{AnisotropicCalderon3D.lean} ($1{,}245$ lines: Tartar diffeomorphism pushforward gauge invariance, explicit $C^2$ shear non-uniqueness witness, conformally constant-anisotropy uniqueness with explicit $\kappa(A_0)$ log-stability, DKSU product conformal-factor recovery, and linearized gauge kernel), \texttt{RoughCalderon3D.lean} ($1{,}481$ lines: unbounded $L^2$/$L^p$ Liouville potentials, weak Alessandrini identity, constructive $C^2$ polynomial mollifier, and Haberman--Tataru Bourgain-space $X_\zeta^{1/2}$ direction averaging), and \texttt{BoundaryRigidity3D.lean} ($1{,}846$ lines: isometry gauge invariance with explicit radial-twist non-uniqueness witness, 3D scalar and Sharafutdinov symmetric $2$-tensor X-ray transforms $I_0, I_2$, Herglotz radial Abel inversion, conformal volume rigidity, and straight-chord Taylor linearization).
+
+\section{Audit Summary and Honest Scope Boundaries}
+
+An automated static and kernel audit over all $258$ files in \texttt{MathlibExt/Analysis/Scattering/} verified:
+\begin{itemize}
+  \item \textbf{Zero proof escapes:} zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, \texttt{maxHeartbeats}, \texttt{unsafe}, \texttt{implemented\_by}, or \texttt{extern} across all $225{,}918$ lines.
+  \item \textbf{Standard axioms only:} top-level capstones depend exclusively on \texttt{[propext, Classical.choice, Quot.sound]}.
+\end{itemize}
+
+In the spirit of scientific transparency, Table~\ref{tab:scope} records the exact scope boundaries documented in \texttt{AG7} (\texttt{PhysicalDiffractionTomographyTrueClosure.lean}) together with which caveats were subsequently resolved in \texttt{AH1}--\texttt{AH17} and which remain genuinely open.
+
+\begin{table}[ht]
+\centering
+\caption{Transparent audit of \texttt{AG7} scope caveats and post-\texttt{AG7} resolution status.}
+\label{tab:scope}
+\small
+\begin{tabular}{@{}p{0.34\linewidth}p{0.24\linewidth}p{0.34\linewidth}@{}}
+\toprule
+Original \texttt{AG7} Caveat & Status after \texttt{AH1}--\texttt{AH17} & Honest Remaining Boundary \\
+\midrule
+2D grid search uses \texttt{Nat.find} & Resolved (\texttt{AH3}) & Explicit finite search; exhaustive, not polynomial-time. \\
+Active non-resonant $\Lambda_0$ un-bounded & Partially resolved (\texttt{AH4}, \texttt{AH13}) & Explicit on Neumann/near-passive/near-damped balls and near isolated poles; generic active $\Lambda_0$ remains an input. \\
+3D Mandache packing in $C^m$, not $H^\alpha$ & Resolved (\texttt{AH5}) & Matched two-sided $H^\alpha$ brackets proved; 2D upper/lower exponents ($-1/22$ vs.\ $-5$) still differ. \\
+$L^2$ CGO remainder has $\exists c_0, C$ & Resolved (\texttt{AH8}) & 100\% elementary, frame-independent $L^2$/$L^p$ CGO rate proved. \\
+AF1a weighted $L^2(B_\Xi, w_i d\xi)$ & Open & Unweighted $L^2(B_\Xi)$ not controlled by current $K_i$ bounds. \\
+Choice-free grid threshold $n_0(\eta)$ & Partially resolved (\texttt{AH3}) & Explicit \texttt{elemGridSize3D} under $H^\alpha$; general $C^0$ modulus remains qualitative. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{10}
+\bibitem{Bukhgeim2008}
+A.~L.~Bukhgeim,
+\emph{Recovering a potential from Cauchy data in the two-dimensional case},
+J.\ Inverse Ill-Posed Probl.\ \textbf{16} (2008), 19--33.
+
+\bibitem{ColtonKress2019}
+D.~Colton and R.~Kress,
+\emph{Inverse Acoustic and Electromagnetic Scattering Theory},
+4th ed., Applied Mathematical Sciences \textbf{93}, Springer, 2019.
+
+\bibitem{deMouraUllrich2021}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean~4 theorem prover and programming language},
+in CADE-28, Lecture Notes in Comput.\ Sci.\ \textbf{12699}, Springer (2021), 625--635.
+
+\bibitem{Hahner1996}
+P.~H\"ahner,
+\emph{A periodic Faddeev-type solution operator},
+J.\ Differential Equations \textbf{128} (1996), 300--308.
+
+\bibitem{Isakov1990}
+V.~Isakov,
+\emph{On uniqueness in the inverse transmission scattering problem},
+Comm.\ Partial Differential Equations \textbf{15} (1990), 1565--1587.
+
+\bibitem{Kerker1983}
+M.~Kerker, D.-S.~Wang, and C.~L.~Giles,
+\emph{Electromagnetic scattering by magnetic spheres},
+J.\ Opt.\ Soc.\ Am.\ \textbf{73} (1983), 765--767.
+
+\bibitem{Mandache2001}
+N.~Mandache,
+\emph{Exponential instability in an inverse problem for the Schr\"odinger equation},
+Inverse Problems \textbf{17} (2001), 1435--1444.
+
+\bibitem{Nachman1988}
+A.~I.~Nachman,
+\emph{Reconstructions from boundary measurements},
+Ann.\ of Math.\ \textbf{128} (1988), 531--576.
+
+\bibitem{Novikov1988}
+R.~G.~Novikov,
+\emph{Multidimensional inverse spectral problem for the equation $-\Delta\psi + (v(x) - E u(x))\psi = 0$},
+Funct.\ Anal.\ Appl.\ \textbf{22} (1988), 263--272.
+
+\bibitem{SU1987}
+J.~Sylvester and G.~Uhlmann,
+\emph{A global uniqueness theorem for an inverse boundary value problem},
+Ann.\ of Math.\ \textbf{125} (1987), 153--169.
+\end{thebibliography}
+
+\end{document}

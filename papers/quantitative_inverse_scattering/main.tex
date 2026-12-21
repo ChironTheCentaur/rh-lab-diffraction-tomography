@@ -1,0 +1,305 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{xcolor}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Sp}{\mathbb{S}}
+\newcommand{\F}{\mathcal{F}}
+
+\title{\textbf{Explicit Single-Logarithmic Shape Stability from a Single Far-Field Pattern and Dyadic Richardson CGO Estimates in 3D Inverse Scattering}}
+
+\author{Skyler Niedzielski}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish three quantitative stability theorems in three-dimensional inverse scattering and electrical impedance tomography, all completely formalized and machine-checked in Lean~4 with zero \texttt{sorry} and standard axioms only.
+
+First, for 3D penetrable axis-aligned cuboidal scatterers probed by a \emph{single} incident plane wave, we prove an explicit, closed-form \textbf{single-logarithmic} stability estimate with exponent $1/8$ and no Lambert $W$ function:
+\[
+  d_{\infty}(D_1, D_2) \;\le\; \frac{(K_{\exp}' K_\tau^2)^{1/8}}{\bigl(\log(C_{\min}/\varepsilon_{\mathrm{ff}})\bigr)^{1/8}}.
+\]
+Whereas Bl{\aa}sten and Liu (2021) obtained double-logarithmic stability for penetrable polyhedra by propagating smallness through physical-space exterior unique continuation (which incurs a first logarithm) before corner CGO probing (a second logarithm), we bypass exterior unique continuation altogether by combining one-variable Hadamard three-lines analytic continuation of the Lippmann--Schwinger far-field pattern on the complex sphere $\Sp^2_{\C}$ with an anisotropic corner CGO wave that decays simultaneously on the isolated corner and on the entire second cuboid. Our theorem requires only independent per-corner contrast non-vanishing at the extreme vertices and is instantiated directly on physical Lippmann--Schwinger total fields.
+
+Second, for multi-angle 3D nonlinear inverse scattering on the smooth passive class $\mathcal{S}_{2m+4,M}(X)$, we construct an order-$m$ Faddeev inverse-symbol expansion and apply dyadic Richardson extrapolation across CGO scales $s_r = 2^r s$ ($0 \le r < m$, $\ell^1$ weight bound $\le 2^m - 1$), obtaining an explicit multi-scale logarithmic stability exponent $\frac{m\alpha}{\alpha+m+1/2}(1+\gamma)^{-2}$ that scales linearly in regularity (complementing Novikov 2011) and matches the nonlinear Mandache metric-entropy lower bound on the exact same function space up to the $m$-independent factor $21(1+\gamma)^2$.
+
+Third, for the 3D linearized Calder\'on problem, we prove exact radial Hilbert--Schmidt divergence $\sum_{n=1}^\infty (2n+1)/n^2 = \infty$ (contrasting 2D), sharp dipole $H^{1/2}$ bounds $(2\ell+3)/(2\ell+1) \in (1,3]$, the exact $K=1$ weighted Gram eigenvalue $(32 - \sqrt{964})/120 \ge 1/128$, and optimal $-\alpha$ logarithmic stability directly from the bilinear $L^2(Q_L)$ gradient-norm operator bound.
+\end{abstract}
+
+\section{Introduction}
+
+Quantitative stability estimates in 3D inverse scattering are famously logarithmic due to the exponential ill-posedness of analytic continuation \cite{Mandache2001}. In practice, however, the \emph{number of nested logarithms} (single-log vs.\ double-log), the \emph{asymptotic scaling of the logarithmic exponent} with Sobolev regularity $\alpha$, and the availability of \emph{explicit, elementary constants} free of implicit special functions such as the Lambert $W$ function are decisive for both theory and numerical inversion.
+
+This paper brings together three machine-verified quantitative advances in 3D inverse wave scattering and Calder\'on's problem:
+\begin{enumerate}
+  \item \textbf{Single-logarithmic single-far-field cuboid shape stability (Section~\ref{sec:cuboid}):}
+  Bl{\aa}sten, P\"aiv\"arinta, and Sylvester \cite{BPS2014} proved that corners always scatter, and Elschner--Hu \cite{EH2015} and Bl{\aa}sten--Liu \cite{BL2021} established shape uniqueness and quantitative stability for penetrable polyhedral/cuboidal scatterers from a single far-field pattern. As Bl{\aa}sten and Liu explicitly note in \cite{BL2021}, propagating smallness from the far-field pattern up to the convex hull boundary via quantitative Rellich / unique continuation and then probing an exposed corner via CGO waves produces a \emph{double-logarithmic} modulus. For penetrable axis-aligned 3D cuboids with Lipschitz-near-corners source $k^2 \eta_j u_j$, we show that direct complex-sphere Hadamard continuation onto an \emph{anisotropic} corner CGO wave bypasses physical-space unique continuation completely, upgrading the estimate to an explicit \emph{single-logarithmic} bound $(\log(C_{\min}/\varepsilon_{\mathrm{ff}}))^{-1/8}$.
+  \item \textbf{Dyadic Richardson CGO extrapolation and matched-space Mandache bracketing (Section~\ref{sec:richardson}):}
+  Single-scale Sylvester--Uhlmann CGO inversion suffers an $O(s^{-1})$ asymptotic remainder, capping the logarithmic stability exponent strictly below $1$ regardless of smoothness. Novikov \cite{Novikov2011} and Novikov--Santacesaria \cite{NS2010} overcame this barrier via high-energy / iterated scattering asymptotics, obtaining linear-in-regularity exponents. We formalize an alternative, completely algebraic \emph{dyadic Richardson extrapolation} across CGO scales $s_r = 2^r s$ ($0 \le r < m$) that cancels $O(s^{-1}), \dots, O(s^{-(m-1)})$ directly on the Sylvester--Uhlmann pairing with explicit $\ell^1$ weight $\le 2^m - 1$, yielding explicit rate constants and a uniform matched-space bracket ratio $\le 21(1+\gamma)^2$ against Mandache's nonlinear lower bound on the exact same class $\mathcal{S}_{2m+4,M}(X)$.
+  \item \textbf{Sharp 3D linearized Calder\'on constants (Section~\ref{sec:calderon}):}
+  Motivated by recent sharp stability analyses of the linearized Calder\'on problem in 2D and 3D \cite{GHy2024,GH2025,GHH2026,GHy2026}, we prove the 3D radial Hilbert--Schmidt divergence contrast, exact 3D dipole $H^{1/2}$ bounds, the exact $K=1$ Gram eigenvalue $(32 - \sqrt{964})/120$, and optimal $-\alpha$ logarithmic stability directly from the bilinear $L^2(Q_L)$ gradient-norm operator bound.
+\end{enumerate}
+
+\section{Explicit Single-Logarithmic Single-Far-Field Shape Stability}\label{sec:cuboid}
+
+Let $k > 0$, $R > 0$, and let $D_1, D_2 \subset \overline{B_R(0)} \subset \R^3$ be open axis-aligned cuboids $D_j = \prod_{m=0}^2 (a_m^{(j)}, b_m^{(j)})$ with minimum side lengths $h_{\min} \le \min_m (b_m^{(j)} - a_m^{(j)})$ and $\ell^\infty$ face-offset distance
+\[
+  d_{\infty}(D_1, D_2) := \max_{m \in \{0,1,2\}} \max\bigl(|a_m^{(1)} - a_m^{(2)}|,\, |b_m^{(1)} - b_m^{(2)}|\bigr).
+\]
+For a penetrable contrast $\eta_j \in L^2(\overline{B_R(0)})$ supported in $D_j$ and field $u_j \in L^\infty(\overline{B_R(0)})$ (in particular, the physical Lippmann--Schwinger total field $u_j = u_{\mathrm{tot}}(k,\eta_j,\theta_{\mathrm{inc}})$), the far-field pattern on $\Sp^2$ is
+\[
+  A_\infty(k, \eta_j, u_j; \omega)
+  = \frac{k^2}{4\pi} \int_{B_R(0)} e^{-i k \omega \cdot y}\,\eta_j(y) u_j(y)\,dy, \qquad \omega \in \Sp^2,
+\]
+whose holomorphic extension $A_\infty^{\C}(k, \eta_j, u_j; z)$ to $\C^3$ is entire of exponential type $k R$.
+
+\subsection{Anisotropic corner CGO waves and extreme-corner isolation}
+
+For $0 < \varepsilon \le 1$, define the orthonormal basis $(\nu, \mu_\varepsilon, p_\varepsilon)$ of $\R^3$ by
+\[
+  \nu := \Bigl(0, \frac{1}{\sqrt{2}}, -\frac{1}{\sqrt{2}}\Bigr), \qquad
+  \mu_\varepsilon := c_\varepsilon (1, \varepsilon, \varepsilon), \quad c_\varepsilon := \frac{1}{\sqrt{1 + 2\varepsilon^2}},
+\]
+and the complex wavevector $\zeta_\varepsilon(k,\tau) := \sqrt{\tau^2 + k^2}\,\nu + i \tau \mu_\varepsilon$, which satisfies $\zeta_\varepsilon \cdot \zeta_\varepsilon = k^2$. The associated Helmholtz CGO solution $w_{\varepsilon,k,\tau}(z) := e^{i \zeta_\varepsilon(k,\tau)\cdot z}$ has modulus $|w_{\varepsilon,k,\tau}(z)| = \exp(-\tau c_\varepsilon (z_0 + \varepsilon z_1 + \varepsilon z_2))$.
+
+\begin{lemma}[Anisotropic octant Laplace lower bound and separated-slab decay]\label{lem:aniso-cgo}
+For every $0 < \varepsilon \le 1$, $\tau > 0$ with $|k| \le \tau$, and $\delta > 0$:
+\begin{enumerate}
+  \item \textbf{Exact octant integral and $\varepsilon$-uniform lower bound:}
+  \[
+    \int_{\R_+^3} w_{\varepsilon,k,\tau}(z)\,dz
+    = \frac{1}{\beta_0(\beta_1^2 + \alpha^2)} \;\ge\; \frac{2}{3\tau^3},
+  \]
+  where $\beta_0 = \tau c_\varepsilon$, $\beta_1 = \tau c_\varepsilon \varepsilon$, and $\alpha = \sqrt{(\tau^2 + k^2)/2}$. Crucially, oscillation in $(z_1, z_2)$ keeps $\beta_1^2 + \alpha^2 \ge \tau^2/2$ uniformly as $\varepsilon \to 0^+$.
+  \item \textbf{Linear moment and exterior corner tail:}
+  $\int_{\R_+^3} \|z\| |w_{\varepsilon,k,\tau}(z)|\,dz \le 27/(\varepsilon^3 \tau^4)$ and $\int_{\R_+^3 \setminus (0,\delta)^3} |w_{\varepsilon,k,\tau}(z)|\,dz \le 27/(\delta \varepsilon^3 \tau^4)$.
+  \item \textbf{Exponential suppression on the second cuboid:} Choosing $\varepsilon = \min(1, d/(8R))$, every $z \in \R^3$ with $z_0 \ge d$ and $z_1, z_2 \ge -2R$ satisfies $z_0 + \varepsilon z_1 + \varepsilon z_2 \ge d/2$, hence
+  \[
+    |w_{\varepsilon,k,\tau}(z)| \;\le\; \exp\Bigl(-\frac{d\tau}{2\sqrt{3}}\Bigr) \;\le\; \frac{3456}{d^4 \tau^4}.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{lemma}[Extreme-corner isolation for 3D cuboids]\label{lem:isolation}
+Whenever $D_1, D_2 \subset \overline{B_R(0)}$ satisfy $d := d_\infty(D_1, D_2) > 0$, after possibly swapping $(D_1, D_2)$ to $(E_1, E_2)$ there exist an extreme vertex $x_0$ of $E_1$ ($\|x_0\|_2 \le \sqrt{3} R$) and a signed coordinate permutation $U \in O(3)$ such that:
+\[
+  E_1 \subseteq x_0 + U(\R_+^3), \qquad
+  x_0 + U\bigl((0, \min(d, h_{\min}(E_1)))^3\bigr) \subseteq E_1,
+\]
+and every $x \in E_2$ satisfies $(U^{-1}(x - x_0))_0 \ge d$ and $(U^{-1}(x - x_0))_{1,2} \ge -2R$.
+\end{lemma}
+
+\subsection{Direct complex-sphere Hadamard continuation and $1/8$ single-log rate}
+
+Let $\Psi_b(\varphi, \theta) = (\sin\theta\cos\varphi)\,b_0 + (\cos\theta)\,b_1 + (\sin\theta\sin\varphi)\,b_2$ be the complex spherical chart in the rotated orthonormal frame $b = U(\nu, \mu_\varepsilon, p_\varepsilon)$. At fixed azimuth $\varphi = 0$ and complex polar angle $\theta = -\frac{\pi}{2} - i \operatorname{arsinh}(\tau/k)$, we have the exact identity
+\begin{equation}\label{eq:ff-cgo-id}
+  A_\infty^{\C}(k, \eta_j, u_j; \Psi_b(0, \theta))
+  = \frac{1}{4\pi} e^{i U\zeta_\varepsilon \cdot x_0}
+    \int_{B_R(0)} k^2 \eta_j(y) u_j(y)\, w_{\varepsilon,k,\tau}\bigl(U^{-1}(y - x_0)\bigr)\,dy.
+\end{equation}
+Because $\varphi = 0$ is fixed, $\|\operatorname{Im} \Psi_b(0, \theta')\|_2 \le 3 e^{|\operatorname{Im}\theta'|}$ on the strip $|\operatorname{Im}\theta'| \le s := 2 \operatorname{arsinh}(\tau/k)$. Applying Hadamard's three-lines theorem in the single complex variable $\theta'$ directly to the difference $F(\theta') := A_\infty^{\C}(k,\eta_1,u_1;\Psi_b(0,\theta')) - A_\infty^{\C}(k,\eta_2,u_2;\Psi_b(0,\theta'))$ yields, at the midpoint $|\operatorname{Im}\theta| = s/2$:
+\begin{equation}\label{eq:hadamard-sharp}
+  |F(\theta)| \;\le\; \varepsilon_{\mathrm{ff}}^{1/2}
+  \Bigl(C_{\mathrm{PW}}\,\exp\bigl(3 k R (1 + 2/k)^2 \tau^2\bigr)\Bigr)^{1/2} \qquad (\tau \ge 1),
+\end{equation}
+where $C_{\mathrm{PW}} := \frac{k^2}{4\pi}\sqrt{\frac{4\pi R^3}{3}}(\|\eta_1\|_{L^2}\|u_1\|_{L^\infty} + \|\eta_2\|_{L^2}\|u_2\|_{L^\infty})$. Notice that \eqref{eq:hadamard-sharp} grows only as $\exp(O(\tau^2))$—never invoking physical-space exterior unique continuation.
+
+Combining Lemma~\ref{lem:aniso-cgo}, Lemma~\ref{lem:isolation}, \eqref{eq:ff-cgo-id}, and \eqref{eq:hadamard-sharp} at $\tau = K_\tau / d^4$, absorbing $\tau^6 \le 720 e^\tau$ (avoiding any Lambert $W$ function), and taking one logarithm gives our first main theorem.
+
+\begin{theorem}[Explicit per-corner single-logarithmic single-far-field stability]\label{thm:cuboid}
+Let $D_1, D_2 \subset \overline{B_R(0)}$ be axis-aligned 3D cuboids with minimum side lengths $\ge h_{\min} > 0$, let $\eta_j \in L^2(\overline{B_R(0)})$ vanish outside $D_j$, and let $u_j \in L^\infty(\overline{B_R(0)})$ satisfy $|k^2 \eta_j u_j| \le M_j$ on $D_j$ ($j = 1,2$) with $C_{\mathrm{PW}} > 0$. Assume that at every extreme corner $(x_0, U)$ of $D_j$ (meaning $D_j \subseteq x_0 + U(\R_+^3)$ and $x_0 + U((0, \delta_j)^3) \subseteq D_j$ with $\delta_j = \min(d_\infty(D_1,D_2), h_{\min}(D_j))$), there exists an independent complex value $q_0 \in \C$ with $|q_0| \ge c_0 > 0$ such that
+\[
+  \bigl|k^2 \eta_j(x) u_j(x) - q_0\bigr| \;\le\; L_{\mathrm{lip}} \|x - x_0\|_2
+  \qquad \forall x \in x_0 + U\bigl((0,\delta_j)^3\bigr).
+\]
+Define $M := \max(M_1, M_2)$ and the elementary explicit constants
+\begin{align*}
+  C_{\min} &:= \frac{c_0^2}{103{,}680\,\pi^2 C_{\mathrm{PW}}}, \qquad
+  K_{\exp}' := 1 + 2\sqrt{3}\,R + 3 k R (1 + 2/k)^2, \\
+  K_\tau &:= \max\biggl(\max(|k|,1)(2R)^4,\;
+    \frac{3}{c_0}\Bigl(27\bigl(2 R L_{\mathrm{lip}} + (M + c_0)(1 + 2R/h_{\min})\bigr)(8R)^3 + 27{,}648 M R^3\Bigr)\biggr).
+\end{align*}
+If $\sup_{\omega \in \Sp^2} |A_\infty(k,\eta_1,u_1;\omega) - A_\infty(k,\eta_2,u_2;\omega)| \le \varepsilon_{\mathrm{ff}}$ with $0 < \varepsilon_{\mathrm{ff}} < C_{\min}$, then
+\begin{equation}\label{eq:single-log-18}
+  d_{\infty}(D_1, D_2) \;\le\;
+  \frac{\bigl(K_{\exp}' K_\tau^2\bigr)^{1/8}}{\bigl(\log(C_{\min}/\varepsilon_{\mathrm{ff}})\bigr)^{1/8}}.
+\end{equation}
+In particular, if $A_\infty(k,\eta_1,u_1;\omega) = A_\infty(k,\eta_2,u_2;\omega)$ for all $\omega \in \Sp^2$, then $D_1 = D_2$. The same estimate holds directly when $u_1, u_2$ are the physical Lippmann--Schwinger total fields generated by a single incident plane wave $e^{i k \theta_{\mathrm{inc}} \cdot x}$.
+\end{theorem}
+
+\begin{remark}[Comparison with Bl{\aa}sten--Liu (2021) and scope]
+Bl{\aa}sten and Liu \cite{BL2021} handle arbitrarily rotated 3D cuboids (and 2D convex polygons) with $C^\alpha$ ($\alpha > 1/4$) contrast, proving a double-logarithmic estimate without explicit closed-form constants. Theorem~\ref{thm:cuboid} restricts to axis-aligned 3D cuboids with Lipschitz-near-corners source $k^2 \eta_j u_j$ (note that for the Helmholtz potential equation $(\Delta + k^2(1+\eta_j))u_j = 0$ with $L^\infty$ contrast $\eta_j$, elliptic regularity gives $u_j \in W^{2,p}_{\mathrm{loc}} \hookrightarrow C^1$, so Lipschitz regularity of $u_j$ is automatic), and in return upgrades the stability modulus from double-logarithmic to \emph{explicit single-logarithmic} with exponent $1/8$. The theorem also complements our companion explicit lower bounds on corner scattering in 2D and 3D (\texttt{ExplicitCornerScattering3D.lean}, upgrading qualitative corner non-scattering to closed-form boundary-trace and far-field lower bounds without Lambert $W$).
+\end{remark}
+
+\section{Multi-Scale Dyadic Richardson CGO Stability}\label{sec:richardson}
+
+We now consider full-aperture multi-angle 3D nonlinear scattering of passive smooth contrasts $\eta_1, \eta_2 \in \mathcal{S}_{2m+4,M}(X)$ supported in a measurable set $X \subset \overline{B_R(0)}$ ($2R < L$), where $\mathcal{S}_{d,M}(X)$ consists of real-valued $C^d$ contrasts supported in $X$ with all derivatives of order $\le d$ bounded by $M$.
+
+Let $w_1(\xi,s) = e^{i \zeta_1(\xi,k,s)\cdot x}(1 + r_1(\xi,s))$ and $w_2(\xi,s) = e^{i \zeta_2(\xi,k,s)\cdot x}(1 + r_2(\xi,s))$ be the Sylvester--Uhlmann CGO solutions on the periodic box $Q_L$ with $\zeta_1 + \zeta_2 = -\xi$ and growth parameter $s > 0$. In \texttt{MultiScaleCGORichardson3D.lean} ($4{,}121$ lines), we prove unconditionally on $\mathcal{S}_{2m+4,M}(X)$ that the Faddeev inverse operator $g_\zeta^{-1}$ admits an explicit order-$m$ asymptotic expansion in inverse powers of $s$ in a weighted Wiener algebra, inducing an order-$m$ expansion of the CGO pairing:
+\[
+  \mathcal{P}(\xi, s) := \int_X (\eta_1 - \eta_2)\, w_1(\xi,s)\, w_2(\xi,s)\,dx
+  = \widehat{\eta_1 - \eta_2}\Bigl(\frac{\xi}{2\pi}\Bigr)
+    + \sum_{j=1}^{m-1} \frac{a_j(\xi)}{s^j}
+    + O\!\left(\frac{(1 + |k| + \|\xi\|)^{m-1}}{s^m}\right).
+\]
+Forming the \emph{dyadic Richardson combination} across the $m$ scales $s_r = 2^r s$ ($r = 0, \dots, m-1$),
+\[
+  \mathcal{R}_m(\xi, s) := \sum_{r=0}^{m-1} c_r^{(m)} \mathcal{P}(\xi, 2^r s), \qquad
+  \sum_{r=0}^{m-1} c_r^{(m)} = 1, \quad \sum_{r=0}^{m-1} c_r^{(m)} 2^{-jr} = 0 \; (1 \le j < m),
+\]
+cancels every intermediate remainder $s^{-1}, \dots, s^{-(m-1)}$ with explicit $\ell^1$ weight bound $\sum_{r=0}^{m-1} |c_r^{(m)}| \le 2^m - 1$.
+
+Combining $\mathcal{R}_m(\xi, s)$ with the noisy dual-Runge far-field-to-CGO modulus and optimizing the spectral cutoff $\rho = (\log(1/\omega))^{m/(\alpha+m+1/2)}$ yields our second main theorem (\texttt{MultiScaleCGOLogExponent3D.lean}).
+
+\begin{theorem}[Multi-scale Richardson CGO stability and matched-space Mandache bracket]\label{thm:richardson}
+Let $m \ge 1$, $k > 0$, $0 < R < L/2$, $0 < \rho \le 1$ with $\overline{B_\rho(0)} \subseteq X \subseteq \overline{B_R(0)}$, $\Lambda \ge 0$, $\gamma > 0$, and $M \ge C_{\mathrm{bump}}(2m+4)$. Set $d := 2m + 4$,
+\[
+  \mu_U(m, \alpha, \gamma) := \frac{m\alpha}{\alpha + m + 1/2}\,\frac{1}{(1+\gamma)^2}, \qquad
+  \mu_L(d) := \frac{7}{3}\,d.
+\]
+Then:
+\begin{enumerate}
+  \item \textbf{Surpassing the single-scale ceiling:} $\mu_U(1,\alpha,\gamma) < 1$ for all $\alpha > 0$, whereas $\mu_U$ is strictly increasing in $m$, satisfies $\mu_U(2, 6, 1/10) = 2400/2057 > 1$, and scales linearly in regularity: $\mu_U(m, d, \gamma) \ge \frac{1}{9} d (1+\gamma)^{-2}$.
+  \item \textbf{Uniform $m$-independent Mandache exponent ratio:} $\mu_U(m, d, \gamma) < \mu_L(d)$ and
+  \[
+    \frac{\mu_L(d)}{\mu_U(m, d, \gamma)} \;\le\; 21 (1 + \gamma)^2 \qquad \forall m \ge 1.
+  \]
+  \item \textbf{Matched-space upper and lower stability bounds:} On the exact same class $\mathcal{S}_{d,M}(X)$, there exists $\delta_U > 0$ such that for all $\eta_1, \eta_2 \in \mathcal{S}_{d,M}(X)$ with resolvent norms $\le \Lambda$ and $0 < \delta < \delta_U$,
+  \[
+    \sup_{\theta,\omega \in \Sp^2} |A_\infty(\eta_1;\theta,\omega) - A_\infty(\eta_2;\theta,\omega)| \le \delta
+    \implies
+    \|\eta_1 - \eta_2\|_{L^2(X)} \le C_m \Bigl(\log\frac{k^2}{4\pi\delta}\Bigr)^{-\mu_U(m,d,\gamma)},
+  \]
+  with explicit closed-form constant $C_m = \texttt{multiScaleRateConst}$, while for every $0 < \delta \le \delta_{\mathrm{Mand}}$ there exist $\eta_1, \eta_2 \in \mathcal{S}_{d,M}(X)$ with far fields $\delta$-close and $\|\eta_1 - \eta_2\|_{L^2(X)} \ge c_{\mathrm{Mand}}(\log \delta^{-1})^{-\mu_L(d)}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Prior art and threshold honesty]
+Linear-in-regularity logarithmic stability exponents beating $1$ in 3D inverse scattering were first proved by Novikov \cite{Novikov2011} (and Novikov--Santacesaria \cite{NS2010} in 2D) using high-energy / iterated scattering asymptotics. The contribution of Theorem~\ref{thm:richardson} is the algebraic dyadic Richardson extrapolation across CGO scales, explicit closed-form rate constant $C_m$, uniform matched-space bracketing against the nonlinear Mandache lower bound on $\mathcal{S}_{2m+4,M}(X)$, and full Lean~4 formalization. We explicitly note that the small-noise threshold $\delta_U > 0$ in part (3) is currently proved existentially (via filter limits in Lean~4), in contrast to our $m=1$ elementary closed-form threshold in \texttt{ElementaryWiring3D.lean}.
+\end{remark}
+
+\section{Sharp 3D Linearized Calder\'on Stability Constants}\label{sec:calderon}
+
+Finally, in \texttt{LinearizedCalderon3DSharpStability.lean} and \texttt{SingleFarFieldCuboidPerCorner3D.lean}, we establish explicit quantitative constants for the linearized 3D Calder\'on problem $\Lambda'(1)(\delta\gamma)[u_1, u_2] = \int_\Omega \delta\gamma\, \nabla u_1 \cdot \nabla u_2\,dx$ using pure Cartesian polynomial and harmonic CGO identities:
+
+\begin{theorem}[Sharp 3D linearized Calder\'on constants and gradient-norm log stability]\label{thm:calderon}
+\begin{enumerate}
+  \item \textbf{3D vs.\ 2D radial Hilbert--Schmidt contrast:} In $d = 2$, the radial Hilbert--Schmidt series $\sum_{n=1}^\infty \frac{1}{n^2} = \frac{\pi^2}{6}$ converges \cite{GHy2026} (with $\sqrt{8/\pi} < \pi^2/6$), whereas in $d = 3$ the spherical-harmonic multiplicity $2n+1$ produces the divergent series $\sum_{n=1}^\infty \frac{2n+1}{n^2} = \infty$.
+  \item \textbf{Sharp dipole $H^{1/2}$ ratio and $K=1$ Gram eigenvalue:} Using Cartesian homogeneous harmonic modes $h_\ell(x) = (x_0 + i x_1)^\ell$ on the unit ball $B_1 \subset \R^d$, the 3D boundary-to-interior dipole $H^{1/2}$ ratio equals $(2\ell+3)/(2\ell+1) \in (1, 3]$ for all $\ell \in \N$, strictly decreasing from $3$ at $\ell = 0$ to $1$ as $\ell \to \infty$ (generalizing to $(2\ell+d)/(2\ell+d-2) \in (1, d/(d-2)]$ for $d \ge 3$, while uniform $L^2 \to L^2$ stability fails). For the $K=1$ 3D radial polynomial basis $\operatorname{span}\{1, r\}$ with radial weight $r^2\,dr$ on $[0,1]$, the exact Gram quadratic form $\int_0^1 r^2 (a + b r)^2\,dr = \frac{1}{3}a^2 + \frac{1}{2}ab + \frac{1}{5}b^2$ has determinant $1/240$ and smallest eigenvalue
+  \[
+    \lambda_{\min} = \frac{32 - \sqrt{964}}{120} \;\ge\; \frac{1}{128}.
+  \]
+  \item \textbf{Optimal $-\alpha$ logarithmic stability from $L^2(Q_L)$ gradient norms:} For any $\delta\gamma \in L^\infty(X)$ ($X \subset \overline{B_R(0)}$, $2R < L$) with $H^\alpha$ norm $\le S_H$, if the harmonic CGO pairs $u_1(y) = e^{-i\zeta_1(\xi)\cdot y}$, $u_2(y) = e^{-i\zeta_2(\xi)\cdot y}$ satisfy the bilinear gradient-norm bound
+  \[
+    \left|\int_{Q_L} \delta\gamma\, \nabla u_1 \cdot \nabla u_2\,dx\right|
+    \;\le\; \delta_{\mathrm{op}}\,\|\nabla u_1\|_{L^2(Q_L)}\,\|\nabla u_2\|_{L^2(Q_L)} \qquad \forall \xi \in \R^3,
+  \]
+  with $0 < \delta_{\mathrm{op}} \le e^{-1}$, then $\|\mathbf{1}_X \delta\gamma\|_{L^2(\R^3)} \le C_{\mathrm{lin}}(L,\alpha,S_H)\,(\log \delta_{\mathrm{op}}^{-1})^{-\alpha}$, where
+  \[
+    C_{\mathrm{lin}}(L,\alpha,S_H)
+    := \sqrt{\frac{4\pi}{3}}\,L^3 \lceil \alpha + 3/2\rceil!\, 2^{\lceil \alpha+3/2\rceil} (2\pi L)^{-3/2}
+       + S_H (2\pi L)^\alpha.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\section{Formal Verification Summary}
+
+Table~\ref{tab:modules} lists the six Lean~4 modules implementing Theorems~\ref{thm:cuboid}--\ref{thm:calderon}. Every module compiles cleanly with zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms, and depends strictly on Lean's standard axioms \texttt{[propext, Classical.choice, Quot.sound]}. A standalone Python verification script (\texttt{verify\_paper2\_numerics.py}) independently checks all concrete rational inequalities, eigenvalues, exponent bounds, and a non-vacuous two-cuboid plane-wave witness.
+
+\begin{table}[ht]
+\centering
+\caption{Lean~4 modules verified for this paper (all under \texttt{MathlibExt/Analysis/Scattering/}).}
+\label{tab:modules}
+\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Module & Main result & Lines \\
+\midrule
+\texttt{ExplicitCornerScattering3D.lean} & Explicit 2D/3D corner trace \& far-field lower bounds & $1{,}327$ \\
+\texttt{ExplicitSingleFarFieldShapeStability3D.lean} & Anisotropic CGO, cuboid isolation, $1/16$ stability & $2{,}090$ \\
+\texttt{SingleFarFieldCuboidPerCorner3D.lean} & Per-corner fix, $1/8$ rate, LS PDE, Calder\'on bridge & $961$ \\
+\texttt{MultiScaleCGORichardson3D.lean} & Order-$m$ Faddeev expansion \& dyadic Richardson & $4{,}121$ \\
+\texttt{MultiScaleCGOLogExponent3D.lean} & Multi-scale rate $>1$ \& matched Mandache bracket & $1{,}145$ \\
+\texttt{LinearizedCalderon3DSharpStability.lean} & 3D HS divergence, $K=1$ Gram, $-\alpha$ stability & $924$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{11}
+\bibitem{BPS2014}
+E.~Bl{\aa}sten, L.~P\"aiv\"arinta, and J.~Sylvester,
+\emph{Corners always scatter},
+Commun.\ Math.\ Phys.\ \textbf{331} (2014), 725--753.
+
+\bibitem{BL2021}
+E.~Bl{\aa}sten and H.~Liu,
+\emph{On corners scattering stably and stable shape determination by a single far-field pattern},
+Indiana Univ.\ Math.\ J.\ \textbf{70} (2021), no.~3, 907--947 (arXiv:\texttt{1611.03647v5}, January 2022).
+
+\bibitem{EH2015}
+J.~Elschner and G.~Hu,
+\emph{Corners and edges always scatter},
+Inverse Problems \textbf{31} (2015), 015003.
+
+\bibitem{GHy2024}
+H.~Garde and N.~Hyv\"onen,
+\emph{Linearized Calder\'on problem: Reconstruction and Lipschitz stability for infinite-dimensional spaces of unbounded perturbations},
+SIAM J.\ Math.\ Anal.\ \textbf{56} (2024), 3588--3604.
+
+\bibitem{GH2025}
+H.~Garde and M.~Hirvensalo,
+\emph{Linearized Calder\'on problem: Reconstruction of unbounded perturbations in three dimensions},
+SIAM J.\ Math.\ Anal.\ (2025), \texttt{doi:10.1137/24M1649162}.
+
+\bibitem{GHH2026}
+H.~Garde, M.~Hirvensalo, and N.~Hyv\"onen,
+\emph{Infinite-dimensional Lipschitz stability in the Calder\'on problem and general Zernike bases},
+Calc.\ Var.\ Partial Differential Equations \textbf{65} (2026), no.~3, Article 89 (arXiv:\texttt{2502.16264}).
+
+\bibitem{GHy2026}
+H.~Garde and N.~Hyv\"onen,
+\emph{Sharp exhaustive Lipschitz stability for a linearized Calder\'on problem},
+arXiv:\texttt{2612.07951v1} (December 2026).
+
+\bibitem{Mandache2001}
+N.~Mandache,
+\emph{Exponential instability in an inverse problem for the Schr\"odinger equation},
+Inverse Problems \textbf{17} (2001), 1435--1444.
+
+\bibitem{Novikov2011}
+R.~G.~Novikov,
+\emph{New global stability estimates for the Gel'fand--Calder\'on inverse problem},
+Inverse Problems \textbf{27} (2011), 015001.
+
+\bibitem{NS2010}
+R.~G.~Novikov and M.~Santacesaria,
+\emph{A global stability estimate for the Gel'fand--Calder\'on inverse problem in two dimensions},
+J.\ Inverse Ill-Posed Probl.\ \textbf{18} (2010), 765--785.
+\end{thebibliography}
+
+\end{document}

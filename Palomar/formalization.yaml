@@ -1,0 +1,133 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+project:
+  name: Certified Closed-Form Global Nonlinear Diffraction Tomography and Quantitative 3D Inverse Scattering
+  description: 'Standalone Mathlib-only Lean 4 formalization (344 modules, Lean 4.36.0 / Mathlib
+    v4.36.0) of closed-form global nonlinear diffraction tomography (3D and 2D Lippmann-Schwinger,
+    Sylvester-Uhlmann and Bukhgeim CGO inversion, dual-Runge and limited-aperture continuation,
+    choice-free L^2 reconstruction, nonlinear Mandache optimality, lab-noise tightening, real-resonance
+    Fredholm-Laurent recovery, vector Maxwell scattering, anisotropic/rough Calderon, and 3D boundary
+    rigidity) together with three quantitative 3D inverse-scattering advances: (1) explicit single-log
+    (1/8 exponent) single-far-field shape stability and uniqueness for axis-aligned 3D cuboids;
+    (2) dyadic multi-scale Richardson CGO extrapolation beating the single-scale log-exponent barrier
+    with uniform matched-space Mandache ratio <= 21(1+gamma)^2; and (3) sharp 3D linearized Calderon
+    constants and optimal -alpha log-stability directly from bilinear L^2 gradient norms.'
+  authors:
+  - Skyler Niedzielski
+  license: Apache-2.0
+  responsible_maintainers:
+  - Skyler Niedzielski
+classification:
+  arxiv:
+  - math.AP
+  - math.NA
+  - cs.LO
+  msc2020:
+  - 35R30
+  - 35J05
+  - 78A46
+sources:
+- title: 'Quantitative Advances in 3D Inverse Scattering and Linearized Calderon Stability: Single-Logarithmic
+    Cuboid Recovery, Multi-Scale Richardson CGO Extrapolation, and Sharp Stability Constants'
+  authors:
+  - Skyler Niedzielski
+  type: preprint
+  location: papers/quantitative_inverse_scattering/main.tex
+  relationship: formalizes
+  author_endorsement: endorsed
+  note: Companion manuscript presenting the single-log (1/8) single-far-field cuboid stability and
+    uniqueness theorems, multi-scale dyadic Richardson CGO extrapolation, and sharp 3D linearized
+    Calderon stability constants.
+- title: 'Certified Closed-Form Global Nonlinear Diffraction Tomography in Lean 4'
+  authors:
+  - Skyler Niedzielski
+  type: preprint
+  location: papers/lean4_diffraction_tomography/main.tex
+  relationship: formalizes
+  author_endorsement: endorsed
+  note: Companion formalization monograph documenting the 344-module Mathlib-only closure (AG7 +
+    AH1-AH17 + AH25-AH27) and honest scope boundaries.
+- title: Recovering piecewise constant refractive indices by a single far-field pattern
+  authors:
+  - Eemeli Blasten
+  - Hongyu Liu
+  type: paper
+  location: Indiana Univ. Math. J. 70 (2021), 907-947
+  relationship: extends
+  author_endorsement: n/a
+  note: Establishes double-logarithmic single-far-field polyhedral stability; our axis-aligned cuboid
+    theorem upgrades the rate to an explicit closed-form single-logarithmic bound (exponent 1/8).
+- title: New global stability estimates for the Gel''fand-Calderon inverse problem
+  authors:
+  - Roman G. Novikov
+  type: paper
+  location: Inverse Problems 27 (2011), 015001
+  relationship: complements
+  author_endorsement: n/a
+  note: First overcame the <1 logarithmic stability exponent barrier via higher-order CGO/scattering
+    asymptotics; our dyadic Richardson extrapolation provides an elementary algebraic realization
+    with certified L^1 weights <= 2^m - 1 and uniform matched-space Mandache ratio.
+completeness:
+  scope: partial
+  note: All 25 headline library capstones and all 4 Palomar target theorems compile with zero sorry
+    and strictly standard Lean axioms. Palomar/Challenge.lean exposes four self-contained Mathlib-only
+    headline theorems spanning linearized 3D Calderon optimal log-stability, 3D vs 2D radial sharp
+    constants, multi-scale Richardson exponent optimality, and per-corner single-far-field 3D cuboid
+    uniqueness. Full scope boundaries are documented in both companion manuscripts.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+  - method: agent
+    models:
+    - Claude Opus
+    - Gemini
+    framework: Antigravity agentic Lean 4 workflow
+    tool_setup: Human-directed AI proof-engineering workflow using Lean 4.36.0 and Mathlib v4.36.0.
+    cost:
+      wall_time: not tracked
+      spend_usd: subscription-based
+      hardware: cloud Linux VM
+    prompting_notes: Built a modular 344-file Mathlib-only formalization stack covering Helmholtz
+      scattering, CGO inversion, quantitative unique continuation, single-far-field cuboid recovery,
+      dyadic Richardson extrapolation, and sharp linearized Calderon stability.
+  spend_usd: subscription-based
+  notes: Directed and maintained by Skyler Niedzielski using AI coding agents. All proofs are checked
+    by the Lean 4 kernel with strictly standard axioms.
+fidelity:
+  divergences: None between Palomar.Challenge and Palomar.Solution; all four challenge theorems use
+    pure Mathlib types and elementary definitions identical in both modules.
+review:
+  status: self-assessed
+  reviewers:
+  - Skyler Niedzielski
+  notes: All 29 declarations in AxiomAudit.lean (4 Palomar challenge solutions + 25 library capstones)
+    verified under Lean 4.36.0 / Mathlib v4.36.0 with strictly standard axioms, and all numerical
+    constants cross-checked by papers/quantitative_inverse_scattering/verify_paper2_numerics.py.
+alignment:
+  namespace: DiffractionTomographyChallenge
+  statements:
+  - source: Linearized 3D Calderon optimal -alpha log-stability from bilinear L^2 gradient norm
+    lean: DiffractionTomographyChallenge.linearized_calderon_3d_opt_log_stability
+    module: Palomar.Solution
+    status: proved
+    note: Delegates to MathlibExt.Analysis.Scattering.SingleFarFieldCuboidPerCorner3D.linearized_calderon_3d_opt_log_stability_from_gradNorm.
+  - source: 3D vs 2D radial Hilbert-Schmidt divergence, dipole H^{1/2} bounds, and K=1 Gram lower bound
+    lean: DiffractionTomographyChallenge.radial_calderon_3d_vs_2d_sharp_separation
+    module: Palomar.Solution
+    status: proved
+    note: Delegates to MathlibExt.Analysis.Scattering.LinearizedCalderon3DSharpStability.
+  - source: Multi-scale dyadic Richardson CGO stability exponent beating the single-scale ceiling
+    lean: DiffractionTomographyChallenge.multiscale_richardson_cgo_beats_single_scale
+    module: Palomar.Solution
+    status: proved
+    note: Delegates to MathlibExt.Analysis.Scattering.MultiScaleCGOLogExponent3D.
+  - source: Per-corner single-far-field uniqueness for axis-aligned 3D cuboids
+    lean: DiffractionTomographyChallenge.single_farField_cuboid_uniqueness_3D
+    module: Palomar.Solution
+    status: proved
+    note: Delegates to MathlibExt.Analysis.Scattering.SingleFarFieldCuboidPerCorner3D.single_farField_cuboid_uniqueness_3D_perCorner.
+acknowledgements: Built on Lean 4 (v4.36.0) and Mathlib (v4.36.0); includes 13 verbatim upstream
+  helper modules from facebookresearch/atlas-lean under LICENSE.atlas (see NOTICE).
+related_formalizations: []

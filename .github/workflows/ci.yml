@@ -1,0 +1,23 @@
+name: Verify DiffractionTomography
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run zero-dependency numerical/exact-arithmetic verifier
+        run: python3 papers/quantitative_inverse_scattering/verify_paper2_numerics.py
+      - name: Install elan
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib cache, build, and run full check.py
+        run: |
+          python3 check.py
+          lake build Palomar.Challenge
