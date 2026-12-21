@@ -1,0 +1,29 @@
+{
+ "title": "Certified Closed-Form Global Nonlinear Diffraction Tomography and Quantitative 3D Inverse Scattering (Lean 4)",
+ "upload_type": "software",
+ "version": "0.1.3",
+ "publication_date": "2026-12-21",
+ "license": "Apache-2.0",
+ "creators": [
+  {
+   "name": "Niedzielski, Skyler"
+  }
+ ],
+ "description": "Standalone Mathlib-only Lean 4 formalization (344 modules, Lean 4.36.0 / Mathlib v4.36.0, zero sorry, strictly standard axioms propext, Classical.choice, Quot.sound) of closed-form global nonlinear diffraction tomography (3D and 2D Lippmann-Schwinger, Sylvester-Uhlmann and Bukhgeim CGO inversion, dual-Runge and limited-aperture continuation, choice-free L^2 reconstruction, nonlinear Mandache optimality, lab-noise tightening, real-resonance Fredholm-Laurent recovery, vector Maxwell scattering, anisotropic/rough Calderon, and 3D boundary rigidity) together with three quantitative 3D inverse-scattering advances: (1) explicit single-logarithmic (1/8 exponent) single-far-field shape stability and uniqueness for axis-aligned 3D cuboids; (2) dyadic multi-scale Richardson CGO extrapolation beating the single-scale log-exponent barrier with uniform matched-space Mandache ratio <= 21(1+gamma)^2; and (3) sharp 3D linearized Calderon constants and optimal -alpha log-stability directly from bilinear L^2 gradient norms. Includes two companion LaTeX manuscripts and numerical verification scripts. Developed with AI assistance under the author's direction.",
+ "keywords": [
+  "Lean 4",
+  "Mathlib",
+  "diffraction tomography",
+  "inverse scattering",
+  "Calderon problem",
+  "CGO solutions",
+  "formal verification"
+ ],
+ "related_identifiers": [
+  {
+   "relation": "isSupplementTo",
+   "identifier": "https://github.com/ChironTheCentaur/rh-lab-diffraction-tomography",
+   "scheme": "url"
+  }
+ ]
+}
